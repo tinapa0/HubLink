@@ -1,0 +1,101 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:HubLink.ViewModels"
+        xmlns:models="using:HubLink.Models"
+        x:Class="HubLink.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="HubLink - Regional Logistics Data Exchange"
+        Width="950" Height="620" MinWidth="750" MinHeight="450">
+
+	<DockPanel Margin="12">
+
+		<!-- Toolbar -->
+		<StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,8">
+			<TextBlock Text="Status:" VerticalAlignment="Center"/>
+			<ComboBox ItemsSource="{Binding StatusOptions}"
+					  SelectedItem="{Binding SelectedStatus}"
+					  MinWidth="140"/>
+			<Button Content="Refresh" Command="{Binding RefreshCommand}"/>
+			<Button Content="Export CSV" Command="{Binding ExportCommand}"/>
+			<TextBlock Text="Loading..." IsVisible="{Binding IsLoading}"
+					   VerticalAlignment="Center" FontWeight="Bold"/>
+		</StackPanel>
+
+		<ProgressBar DockPanel.Dock="Top" IsIndeterminate="True"
+					 IsVisible="{Binding IsLoading}" Margin="0,0,0,8"/>
+
+		<!-- Summary -->
+		<Border DockPanel.Dock="Top" BorderBrush="Gray" BorderThickness="1"
+				CornerRadius="4" Padding="10" Margin="0,0,0,8">
+			<StackPanel Orientation="Horizontal" Spacing="24">
+				<TextBlock Text="{Binding TotalCount, StringFormat='Total: {0}'}" FontWeight="Bold"/>
+				<TextBlock Text="{Binding PendingCount, StringFormat='Pending: {0}'}"/>
+				<TextBlock Text="{Binding InTransitCount, StringFormat='InTransit: {0}'}"/>
+				<TextBlock Text="{Binding DeliveredCount, StringFormat='Delivered: {0}'}"/>
+				<TextBlock Text="{Binding ExceptionCount, StringFormat='Exception: {0}'}"/>
+			</StackPanel>
+		</Border>
+
+		<!-- Error banner with Retry -->
+		<Border DockPanel.Dock="Top" Background="#C62828" CornerRadius="4"
+				Padding="10" Margin="0,0,0,8" IsVisible="{Binding HasError}">
+			<DockPanel>
+				<Button DockPanel.Dock="Right" Content="Retry"
+						Command="{Binding RefreshCommand}" Margin="10,0,0,0"/>
+				<TextBlock Text="{Binding ErrorMessage}" Foreground="White"
+						   TextWrapping="Wrap" VerticalAlignment="Center"/>
+			</DockPanel>
+		</Border>
+
+		<!-- Stale data notice -->
+		<Border DockPanel.Dock="Top" Background="#F9A825" CornerRadius="4"
+				Padding="10" Margin="0,0,0,8" IsVisible="{Binding IsShowingStaleData}">
+			<TextBlock Foreground="Black" TextWrapping="Wrap"
+					   Text="Showing PREVIOUSLY LOADED data. The latest refresh failed, so these records may be out of date."/>
+		</Border>
+		<!-- Export success -->
+		<Border DockPanel.Dock="Top" Background="#2E7D32" CornerRadius="4"
+				Padding="10" Margin="0,0,0,8" IsVisible="{Binding ShowExportSuccess}">
+			<TextBlock Text="{Binding ExportMessage}" Foreground="White" TextWrapping="Wrap"/>
+		</Border>
+
+		<!-- Export error -->
+		<Border DockPanel.Dock="Top" Background="#C62828" CornerRadius="4"
+				Padding="10" Margin="0,0,0,8" IsVisible="{Binding ShowExportError}">
+			<TextBlock Text="{Binding ExportMessage}" Foreground="White" TextWrapping="Wrap"/>
+		</Border>
+
+		<!-- Footer -->
+		<TextBlock DockPanel.Dock="Bottom" Text="{Binding LastLoadedText}"
+				   Margin="0,8,0,0" Opacity="0.7"/>
+
+		<!-- Empty result message -->
+		<TextBlock DockPanel.Dock="Top" Text="The service responded successfully, but there are no shipments for this branch."
+				   IsVisible="{Binding IsEmptyResult}" Margin="0,0,0,8" FontStyle="Italic"/>
+
+		<!-- Column headers -->
+		<Grid DockPanel.Dock="Top" ColumnDefinitions="130,*,*,110,150" Margin="8,0,8,4">
+			<TextBlock Grid.Column="0" Text="Tracking No." FontWeight="Bold"/>
+			<TextBlock Grid.Column="1" Text="Origin" FontWeight="Bold"/>
+			<TextBlock Grid.Column="2" Text="Destination" FontWeight="Bold"/>
+			<TextBlock Grid.Column="3" Text="Status" FontWeight="Bold"/>
+			<TextBlock Grid.Column="4" Text="Last Updated (local)" FontWeight="Bold"/>
+		</Grid>
+
+		<!-- Shipment list -->
+		<ListBox ItemsSource="{Binding VisibleShipments}">
+			<ListBox.ItemTemplate>
+				<DataTemplate x:DataType="models:Shipment">
+					<Grid ColumnDefinitions="130,*,*,110,150">
+						<TextBlock Grid.Column="0" Text="{Binding TrackingNumber}"/>
+						<TextBlock Grid.Column="1" Text="{Binding Origin}" TextWrapping="Wrap"/>
+						<TextBlock Grid.Column="2" Text="{Binding Destination}" TextWrapping="Wrap"/>
+						<TextBlock Grid.Column="3" Text="{Binding Status}"/>
+						<TextBlock Grid.Column="4" Text="{Binding LastUpdatedDisplay}"/>
+					</Grid>
+				</DataTemplate>
+			</ListBox.ItemTemplate>
+		</ListBox>
+
+	</DockPanel>
+</Window>
